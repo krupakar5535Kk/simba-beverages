@@ -85,14 +85,8 @@ export const HeritageAndVision: React.FC<{
         </div>
       </section>
 
-      {/* Our Vision Orbital Kinetic Band */}
+      {/* Our Vision Soft Ambient Studio Band */}
       <section className="relative overflow-hidden bg-[#F7F4ED] text-[#141517] py-24 sm:py-32 px-5 sm:px-8 border-b border-[#141517]/10">
-        <motion.div
-          aria-hidden
-          animate={{ rotate: 360 }}
-          transition={{ duration: 36, repeat: Infinity, ease: 'linear' }}
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[380px] w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#E59216]/25"
-        />
         <motion.div
           aria-hidden
           animate={{ scale: [1, 1.18, 1], opacity: [0.16, 0.3, 0.16] }}

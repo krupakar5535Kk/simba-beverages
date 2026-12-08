@@ -1,17 +1,18 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
-  useMotionValueEvent,
+  useAnimationFrame,
+  useMotionValue,
   useScroll,
-  useSpring,
   useTransform,
 } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  Sparkles,
+  Pause,
+  Play,
   X,
 } from 'lucide-react';
 import {
@@ -55,70 +56,47 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
   const [activeFilter, setActiveFilter] = useState<BrandFilter>('All');
   const [modalBrand, setModalBrand] = useState<BrandEntry | null>(null);
   const [modalFormatIdx, setModalFormatIdx] = useState(0);
-  const [focusedBrandIdx, setFocusedBrandIdx] = useState(0);
+  const [autoScrolling, setAutoScrolling] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
 
-  // Dynamic measurements for scroll-linked horizontal exhibition
-  const exhibitionRef = useRef<HTMLDivElement>(null);
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const railRef = useRef<HTMLDivElement>(null);
   const craftRef = useRef<HTMLElement>(null);
   const marqueeStripRef = useRef<HTMLDivElement>(null);
 
-  const [maxTravelPx, setMaxTravelPx] = useState(1400);
+  // Continuous 60fps horizontal motion engine for OUR BRANDS
+  const baseX = useMotionValue(0);
 
   const filteredBrands =
     activeFilter === 'All'
       ? BRANDS_LIST
       : BRANDS_LIST.filter((b) => b.category === activeFilter);
 
+  const shouldConveyorLoop = filteredBrands.length > 3;
+
   useEffect(() => {
     setModalFormatIdx(0);
   }, [modalBrand]);
 
   useEffect(() => {
-    setFocusedBrandIdx(0);
-  }, [activeFilter]);
+    baseX.set(0);
+  }, [activeFilter, baseX]);
 
-  // Measure horizontal scroll distance whenever viewport resizes or filter changes
-  useLayoutEffect(() => {
-    const measure = () => {
-      if (!viewportRef.current || !railRef.current) return;
-      const overflow =
-        railRef.current.scrollWidth - viewportRef.current.clientWidth;
-      setMaxTravelPx(Math.max(0, overflow + 48));
-    };
-
-    measure();
-    const ro = new ResizeObserver(measure);
-    if (viewportRef.current) ro.observe(viewportRef.current);
-    if (railRef.current) ro.observe(railRef.current);
-    return () => ro.disconnect();
-  }, [filteredBrands.length]);
-
-  const { scrollYProgress } = useScroll({
-    target: exhibitionRef,
-    offset: ['start start', 'end end'],
+  useAnimationFrame((_, delta) => {
+    if (!shouldConveyorLoop || !autoScrolling || isHovered || modalBrand) return;
+    // Smooth steady leftward conveyor drift (-3.2% of double-track per second -> ~31s loop)
+    let next = baseX.get() - 3.2 * (delta / 1000);
+    if (next <= -50) next += 50;
+    baseX.set(next);
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 28,
-    mass: 0.45,
-  });
+  const conveyorX = useTransform(baseX, (v) => `${v}%`);
 
-  const trackX = useTransform(smoothProgress, [0, 1], [0, -maxTravelPx]);
-
-  useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    if (filteredBrands.length <= 1) {
-      setFocusedBrandIdx(0);
-      return;
-    }
-    const next = Math.min(
-      filteredBrands.length - 1,
-      Math.max(0, Math.round(v * (filteredBrands.length - 1)))
-    );
-    setFocusedBrandIdx(next);
-  });
+  const nudgeConveyor = (dir: 1 | -1) => {
+    if (!shouldConveyorLoop) return;
+    let next = baseX.get() - dir * 6.25;
+    if (next <= -50) next += 50;
+    if (next > 0) next -= 50;
+    baseX.set(next);
+  };
 
   const { scrollYProgress: marqueeProgress } = useScroll({
     target: marqueeStripRef,
@@ -126,32 +104,15 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
   });
   const scrollShift = useTransform(marqueeProgress, [0, 1], ['0%', '-12%']);
 
-  // Staggered parallax depths for the 3 craft pillars
+  // Staggered vertical parallax on craftsmanship showcase columns
   const { scrollYProgress: craftProgress } = useScroll({
     target: craftRef,
     offset: ['start end', 'end start'],
   });
-  const pillarOffsetLeft = useTransform(craftProgress, [0, 1], [24, -24]);
+  const pillarOffsetLeft = useTransform(craftProgress, [0, 1], [22, -22]);
   const pillarOffsetCenter = useTransform(craftProgress, [0, 1], [-14, 14]);
-  const pillarOffsetRight = useTransform(craftProgress, [0, 1], [32, -28]);
+  const pillarOffsetRight = useTransform(craftProgress, [0, 1], [28, -24]);
   const pillarOffsets = [pillarOffsetLeft, pillarOffsetCenter, pillarOffsetRight];
-
-  const jumpToCard = (idx: number) => {
-    const clamped = Math.max(0, Math.min(filteredBrands.length - 1, idx));
-    setFocusedBrandIdx(clamped);
-    if (!exhibitionRef.current) return;
-    const rect = exhibitionRef.current.getBoundingClientRect();
-    const absTop = window.scrollY + rect.top;
-    const scrollableSpan =
-      exhibitionRef.current.offsetHeight - window.innerHeight;
-    if (scrollableSpan <= 0) return;
-    const ratio =
-      filteredBrands.length > 1 ? clamped / (filteredBrands.length - 1) : 0;
-    window.scrollTo({
-      top: absTop + scrollableSpan * ratio,
-      behavior: 'smooth',
-    });
-  };
 
   const handleOpenInHero = (e: React.MouseEvent, brand: BrandEntry) => {
     e.stopPropagation();
@@ -164,58 +125,22 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
     }
   };
 
-  const selectFilter = (cat: BrandFilter) => {
-    setActiveFilter(cat);
-    if (exhibitionRef.current) {
-      const top = exhibitionRef.current.getBoundingClientRect().top + window.scrollY;
-      if (window.scrollY > top) {
-        window.scrollTo({ top, behavior: 'smooth' });
-      }
-    }
-  };
-
   const tickerNames = HERO_SHOWCASE_BRANDS.map((b) => b.name.toUpperCase());
 
-  // Total vertical height proportional to card count so filtered tabs never leave long empty scroll
-  const desktopSectionHeight =
-    maxTravelPx > 40 ? `calc(100vh + ${Math.round(maxTravelPx * 0.78)}px)` : 'auto';
-
-  const renderBrandSlideCard = (
-    brand: BrandEntry,
-    idx: number,
-    isFocused: boolean
-  ) => {
+  const renderBrandSlideCard = (brand: BrandEntry, key: string, idx: number) => {
     const isHeroActive = activeHeroBrandId === brand.id;
     return (
       <motion.article
-        layout
-        key={brand.id}
-        initial={{ opacity: 0, y: 20, scale: 0.96 }}
-        animate={{
-          opacity: 1,
-          y: [0, -6, 0],
-          scale: isFocused ? 1.02 : 0.985,
-        }}
-        exit={{ opacity: 0, scale: 0.94 }}
-        whileHover={{ y: -10, scale: 1.025 }}
-        transition={{
-          opacity: { duration: 0.45, ease: LUX_EASE },
-          scale: { duration: 0.45, ease: LUX_EASE },
-          y: {
-            duration: 5 + (idx % 4) * 0.65,
-            repeat: Infinity,
-            ease: 'easeInOut',
-            delay: idx * 0.25,
-          },
-        }}
+        key={key}
+        whileHover={{ y: -8, scale: 1.015 }}
+        transition={{ duration: 0.35, ease: LUX_EASE }}
         onClick={() => setModalBrand(brand)}
-        className={`group relative shrink-0 w-[82vw] sm:w-[340px] lg:w-[355px] flex flex-col justify-between overflow-hidden rounded-[30px] p-6 sm:p-7 text-white cursor-pointer border transition-all duration-500 ${
-          isFocused || isHeroActive
-            ? 'border-[#F5C419]/80 shadow-[0_28px_70px_rgba(20,21,23,0.28)]'
-            : 'border-white/15 shadow-[0_20px_50px_rgba(20,21,23,0.16)]'
+        className={`group relative shrink-0 w-[82vw] sm:w-[330px] lg:w-[355px] flex flex-col justify-between overflow-hidden rounded-[28px] p-6 sm:p-7 text-white cursor-pointer border transition-shadow duration-500 ${
+          isHeroActive
+            ? 'border-[#F5C419] shadow-[0_24px_65px_rgba(229,146,22,0.28)]'
+            : 'border-white/15 shadow-[0_20px_50px_rgba(20,21,23,0.14)]'
         } ${brand.cardBgClass}`}
       >
-        {/* Subtle Clipped Watermark Inside Card Artwork */}
         <div
           aria-hidden
           className="pointer-events-none select-none absolute left-1/2 top-16 -translate-x-1/2 font-condensed font-extrabold text-[4.5rem] leading-none uppercase tracking-tight text-white/[0.06] whitespace-nowrap"
@@ -223,7 +148,7 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
           {brand.watermark}
         </div>
 
-        {/* Clean Single-Line Top Overline */}
+        {/* Clean Single-Line Metadata Bar */}
         <div className="relative z-10 flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#F5C419] whitespace-nowrap">
             <span>{brand.index}</span>
@@ -235,11 +160,11 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
           </span>
         </div>
 
-        {/* Borderless Radial-Feathered Studio Bottle Stage (No Nested Image Box, No Cluttered Pills) */}
-        <div className="relative z-10 my-2 h-[225px] lg:h-[265px] w-full flex items-center justify-center">
+        {/* Borderless Feathered Studio Bottle Stage */}
+        <div className="relative z-10 my-3 h-[240px] sm:h-[265px] w-full flex items-center justify-center">
           {brand.imageMissing ? (
             <div className="flex flex-col items-center justify-center p-6 text-center">
-              <SimbaLogoMark size={86} />
+              <SimbaLogoMark size={84} />
               <span className="mt-5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#F5C419]">
                 Official SBL Brand
               </span>
@@ -263,7 +188,7 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
                   duration: 9 + (idx % 3) * 2,
                   repeat: Infinity,
                   ease: 'easeInOut',
-                  delay: idx * 0.35,
+                  delay: idx * 0.25,
                 }}
                 className="h-full w-full object-contain object-center transition-transform duration-700 ease-out group-hover:scale-105 will-change-transform"
               />
@@ -271,7 +196,7 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
           )}
         </div>
 
-        {/* Clean Uncluttered Typography & Single-Line Links */}
+        {/* Uncluttered Typography & Single-Line Actions */}
         <div className="relative z-10 pt-2">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F5C419] truncate">
             {brand.subhead}
@@ -322,216 +247,158 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
   return (
     <div id="brands" className="relative overflow-x-clip">
       {/* ================================================================
-          SECTION 1: SCROLL-DRIVEN HORIZONTAL BRAND EXHIBITION ("OUR BRANDS")
+          SECTION 1: AUTOMATIC SIDE-SCROLLING BRAND CONVEYOR ("OUR BRANDS")
          ================================================================ */}
-      <section className="bg-[#F7F4ED] text-[#141517]">
-        {/* DESKTOP (md+): Pinned Scroll-Linked Horizontal Showcase */}
-        <div
-          ref={exhibitionRef}
-          style={{ minHeight: desktopSectionHeight }}
-          className="hidden md:block relative"
-        >
-          <div className="sticky top-0 min-h-screen flex flex-col justify-between overflow-hidden pt-20 pb-8 px-6 lg:px-12">
-            {/* Editorial Header + Filters */}
-            <div className="mx-auto max-w-[1400px] w-full flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-5 border-b border-[#141517]/12">
-              <div>
-                <div className="flex items-center gap-3 mb-2">
-                  <span className="h-2 w-2 rounded-full bg-[#E59216]" />
-                  <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#141517]/65">
-                    Scroll To Glide Portfolio · Original Photography
-                  </span>
-                </div>
-
-                <SplitTextReveal
-                  as="h2"
-                  lines={[
-                    { text: 'OUR BRANDS' },
-                    { text: 'The Simba collection', serifItalic: true, accent: true },
-                  ]}
-                  className="font-condensed text-4xl lg:text-5xl xl:text-[4rem] font-extrabold uppercase tracking-[-0.02em] text-[#141517]"
-                />
+      <section className="bg-[#F7F4ED] text-[#141517] py-20 sm:py-28">
+        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#141517]/12">
+            <div>
+              <div className="flex items-center gap-2.5 mb-2">
+                <span className="h-2 w-2 rounded-full bg-[#E59216]" />
+                <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#141517]/65">
+                  Auto-Sliding Portfolio · Original Photography
+                </span>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4">
-                <div
-                  className="flex flex-wrap gap-1.5"
-                  role="tablist"
-                  aria-label="Filter Simba brands by category"
-                >
-                  {MENU_FILTERS.map((cat) => {
-                    const active = activeFilter === cat;
-                    const count =
-                      cat === 'All'
-                        ? BRANDS_LIST.length
-                        : BRANDS_LIST.filter((b) => b.category === cat).length;
-
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => selectFilter(cat)}
-                        className={`relative rounded-full px-3.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.14em] transition-colors cursor-pointer ${
-                          active
-                            ? 'text-white'
-                            : 'bg-[#EDE7DA] text-[#141517]/75 hover:bg-[#141517]/10 hover:text-[#141517]'
-                        }`}
-                      >
-                        {active && (
-                          <motion.span
-                            layoutId="simba-menu-filter-pill"
-                            transition={{
-                              type: 'spring',
-                              stiffness: 420,
-                              damping: 32,
-                            }}
-                            className="absolute inset-0 rounded-full bg-[#141517]"
-                          />
-                        )}
-                        <span className="relative z-10 flex items-center gap-1.5">
-                          <span>{cat}</span>
-                          <span
-                            className={
-                              active ? 'text-[#F5C419]' : 'text-[#141517]/45'
-                            }
-                          >
-                            {count}
-                          </span>
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {/* Horizontal Gliding Stage Track with Soft Edge Fades */}
-            <div ref={viewportRef} className="relative my-auto w-full overflow-hidden py-3">
-              <div
-                aria-hidden
-                className="pointer-events-none hidden lg:block absolute inset-y-0 right-0 z-20 w-16 bg-gradient-to-l from-[#F7F4ED] to-transparent"
+              <SplitTextReveal
+                as="h2"
+                lines={[
+                  { text: 'OUR BRANDS' },
+                  { text: 'The Simba collection', serifItalic: true, accent: true },
+                ]}
+                className="font-condensed text-4xl sm:text-6xl xl:text-[4.25rem] font-extrabold uppercase tracking-[-0.02em] text-[#141517]"
               />
-              <motion.div
-                ref={railRef}
-                style={{ x: trackX }}
-                className={`mx-auto max-w-[1400px] flex items-stretch gap-6 lg:gap-7 will-change-transform ${
-                  maxTravelPx <= 40 ? 'justify-center' : ''
-                }`}
-              >
-                <AnimatePresence mode="popLayout">
-                  {filteredBrands.map((brand, idx) =>
-                    renderBrandSlideCard(brand, idx, idx === focusedBrandIdx)
-                  )}
-                </AnimatePresence>
-              </motion.div>
             </div>
 
-            {/* Clean Bottom Scroll Scrubber & Prev/Next Quick Jump */}
-            <div className="mx-auto max-w-[1400px] w-full pt-2 space-y-3">
-              <div className="h-[2px] w-full bg-[#141517]/12 overflow-hidden rounded-full">
-                <motion.div
-                  style={{ scaleX: smoothProgress }}
-                  className="h-full origin-left bg-[#E59216]"
-                />
-              </div>
+            <div className="flex flex-wrap items-center justify-between lg:justify-end gap-4">
+              <div
+                className="flex flex-wrap gap-1.5"
+                role="tablist"
+                aria-label="Filter Simba brands by category"
+              >
+                {MENU_FILTERS.map((cat) => {
+                  const active = activeFilter === cat;
+                  const count =
+                    cat === 'All'
+                      ? BRANDS_LIST.length
+                      : BRANDS_LIST.filter((b) => b.category === cat).length;
 
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3 font-mono text-xs text-[#141517]/70">
-                  <span className="font-bold text-[#141517]">
-                    0{focusedBrandIdx + 1} / 0{filteredBrands.length}
-                  </span>
-                  <span className="text-[#141517]/30">—</span>
-                  <span className="uppercase tracking-[0.16em] text-[#E59216] font-semibold">
-                    {filteredBrands[focusedBrandIdx]?.name}
-                  </span>
-                </div>
-
-                {filteredBrands.length > 1 && (
-                  <div className="flex items-center gap-2">
+                  return (
                     <button
+                      key={cat}
                       type="button"
-                      aria-label="Previous collection brand"
-                      onClick={() => jumpToCard(focusedBrandIdx - 1)}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#141517]/20 text-[#141517] hover:bg-[#141517] hover:text-white transition-colors cursor-pointer"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setActiveFilter(cat)}
+                      className={`relative rounded-full px-3.5 py-1.5 text-[11px] font-mono uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                        active
+                          ? 'text-white'
+                          : 'bg-[#EDE7DA] text-[#141517]/75 hover:bg-[#141517]/10 hover:text-[#141517]'
+                      }`}
                     >
-                      <ArrowLeft className="h-4 w-4" />
+                      {active && (
+                        <motion.span
+                          layoutId="simba-menu-filter-pill"
+                          transition={{
+                            type: 'spring',
+                            stiffness: 420,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 rounded-full bg-[#141517]"
+                        />
+                      )}
+                      <span className="relative z-10 flex items-center gap-1.5">
+                        <span>{cat}</span>
+                        <span
+                          className={
+                            active ? 'text-[#F5C419]' : 'text-[#141517]/45'
+                          }
+                        >
+                          {count}
+                        </span>
+                      </span>
                     </button>
-                    <button
-                      type="button"
-                      aria-label="Next collection brand"
-                      onClick={() => jumpToCard(focusedBrandIdx + 1)}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#141517]/20 text-[#141517] hover:bg-[#141517] hover:text-white transition-colors cursor-pointer"
-                    >
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  </div>
-                )}
+                  );
+                })}
               </div>
             </div>
           </div>
         </div>
 
-        {/* MOBILE (< md): Clean Horizontal Swipeable Collection */}
-        <div className="md:hidden py-20 px-5">
-          <div className="pb-6 border-b border-[#141517]/12">
-            <div className="flex items-center gap-2.5 mb-2">
-              <span className="h-2 w-2 rounded-full bg-[#E59216]" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#141517]/65">
-                Swipe Horizontally • Verified Archive
-              </span>
-            </div>
-            <SplitTextReveal
-              as="h2"
-              lines={[
-                { text: 'OUR BRANDS' },
-                { text: 'The Simba collection', serifItalic: true, accent: true },
-              ]}
-              className="font-condensed text-5xl font-extrabold uppercase tracking-[-0.02em] text-[#141517]"
-            />
-
-            <div
-              className="mt-5 flex flex-wrap gap-1.5"
-              role="tablist"
-              aria-label="Filter Simba brands mobile"
+        {/* Continuous Smooth Side-Scrolling Stage */}
+        <div
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          className="relative mt-10 w-full overflow-hidden py-3"
+        >
+          {shouldConveyorLoop ? (
+            <motion.div
+              style={{ x: conveyorX }}
+              className="flex w-max items-stretch gap-6 lg:gap-7 pr-6 lg:pr-7 will-change-transform"
             >
-              {MENU_FILTERS.map((cat) => {
-                const active = activeFilter === cat;
-                const count =
-                  cat === 'All'
-                    ? BRANDS_LIST.length
-                    : BRANDS_LIST.filter((b) => b.category === cat).length;
-
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setActiveFilter(cat)}
-                    className={`rounded-full px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.14em] transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[#141517] text-white'
-                        : 'bg-[#EDE7DA] text-[#141517]/75'
-                    }`}
-                  >
-                    {cat}{' '}
-                    <span className={active ? 'text-[#F5C419]' : 'text-[#141517]/45'}>
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
+              {[...filteredBrands, ...filteredBrands].map((brand, idx) =>
+                renderBrandSlideCard(brand, `${brand.id}-loop-${idx}`, idx)
+              )}
+            </motion.div>
+          ) : (
+            <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 flex flex-wrap justify-center gap-6 lg:gap-7">
+              {filteredBrands.map((brand, idx) =>
+                renderBrandSlideCard(brand, `${brand.id}-static`, idx)
+              )}
             </div>
+          )}
+        </div>
+
+        {/* Clean Unboxed Conveyor Transport Strip */}
+        <div className="mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12 mt-6 flex items-center justify-between gap-4">
+          <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#141517]/60">
+            {shouldConveyorLoop
+              ? isHovered
+                ? 'Paused on Hover • Click Any Bottle to Inspect'
+                : autoScrolling
+                  ? 'Live Side-Scrolling Stream • Hover to Pause'
+                  : 'Paused • Click Play to Resume Stream'
+              : `Showing ${filteredBrands.length} Verified SBL Brand${filteredBrands.length === 1 ? '' : 's'}`}
           </div>
 
-          <div className="mt-8 flex gap-5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-4">
-            {filteredBrands.map((brand, idx) => (
-              <div key={brand.id} className="snap-center">
-                {renderBrandSlideCard(brand, idx, idx === 0)}
-              </div>
-            ))}
-          </div>
+          {shouldConveyorLoop && (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Scroll brands left"
+                onClick={() => nudgeConveyor(-1)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#141517]/20 text-[#141517] hover:bg-[#141517] hover:text-white transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                aria-label={autoScrolling ? 'Pause auto scroll' : 'Play auto scroll'}
+                onClick={() => setAutoScrolling((p) => !p)}
+                className="inline-flex h-9 px-3.5 items-center gap-1.5 rounded-full border border-[#141517]/20 font-mono text-[10px] uppercase tracking-[0.14em] text-[#141517] hover:bg-[#141517] hover:text-white transition-colors cursor-pointer"
+              >
+                {autoScrolling ? (
+                  <>
+                    <Pause className="h-3 w-3" />
+                    <span>Pause</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3 w-3 fill-current" />
+                    <span>Auto Slide</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                aria-label="Scroll brands right"
+                onClick={() => nudgeConveyor(1)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#141517]/20 text-[#141517] hover:bg-[#141517] hover:text-white transition-colors cursor-pointer"
+              >
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -589,9 +456,8 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
                   <span className="font-condensed text-5xl font-extrabold text-white/25 group-hover:text-[#F5C419] transition-colors">
                     {pillar.num}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-white/80">
-                    <Sparkles className="h-3 w-3 text-[#F5C419]" />
-                    <span>SBL Standard</span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/75">
+                    SBL Standard
                   </span>
                 </div>
 

@@ -116,84 +116,53 @@ export const CapabilitiesAndBrands: React.FC<{
                 </p>
               </div>
 
-              {/* Rotating Vector Motion-Graphics Orbital Dial */}
+              {/* Pure Editorial Masked Kinetic Numeral & Discipline Focus */}
               <div
                 onMouseEnter={() => setCapPaused(true)}
                 onMouseLeave={() => setCapPaused(false)}
-                className="relative flex items-center gap-6 pt-2"
+                className="relative pt-4 border-t border-[#141517]/12 space-y-4"
               >
-                <div className="relative h-36 w-36 shrink-0 flex items-center justify-center">
-                  <svg viewBox="0 0 140 140" className="h-full w-full overflow-visible">
-                    <motion.circle
-                      cx="70"
-                      cy="70"
-                      r="64"
-                      fill="none"
-                      stroke="rgba(20,21,23,0.14)"
-                      strokeDasharray="4 6"
-                      animate={{ rotate: 360 }}
-                      style={{ transformOrigin: '70px 70px' }}
-                      transition={{ duration: 24, repeat: Infinity, ease: 'linear' }}
-                    />
-                    <motion.circle
-                      cx="70"
-                      cy="70"
-                      r="48"
-                      fill="none"
-                      stroke="#E59216"
-                      strokeWidth="1.5"
-                      strokeDasharray="24 52"
-                      animate={{ rotate: -360 }}
-                      style={{ transformOrigin: '70px 70px' }}
-                      transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
-                    />
-                  </svg>
+                <div className="flex items-baseline gap-4 overflow-hidden">
                   <AnimatePresence mode="wait">
-                    <motion.div
+                    <motion.span
                       key={CAPABILITIES[activeCapIdx].index}
-                      initial={{ opacity: 0, scale: 0.86 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 1.08 }}
-                      transition={{ duration: 0.3, ease: LUX_EASE }}
-                      className="absolute inset-0 flex flex-col items-center justify-center text-center"
+                      initial={{ y: '85%', opacity: 0 }}
+                      animate={{ y: '0%', opacity: 1 }}
+                      exit={{ y: '-85%', opacity: 0 }}
+                      transition={{ duration: 0.42, ease: LUX_EASE }}
+                      className="inline-block font-condensed text-7xl sm:text-8xl font-extrabold leading-none text-[#141517]"
                     >
-                      <span className="font-condensed text-4xl font-extrabold text-[#141517] leading-none">
-                        {CAPABILITIES[activeCapIdx].index}
-                      </span>
-                      <span className="mt-1 font-mono text-[9px] uppercase tracking-[0.18em] text-[#0F65D8]">
-                        / 0{CAPABILITIES.length}
-                      </span>
-                    </motion.div>
+                      {CAPABILITIES[activeCapIdx].index}
+                    </motion.span>
                   </AnimatePresence>
+                  <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#0F65D8]">
+                    / 0{CAPABILITIES.length}
+                  </span>
                 </div>
 
-                <div className="min-w-0 flex-1 space-y-2">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#E59216]">
-                    Active Focus
-                  </div>
-                  <AnimatePresence mode="wait">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={CAPABILITIES[activeCapIdx].title}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 10 }}
+                    transition={{ duration: 0.3, ease: LUX_EASE }}
+                    className="font-serif italic text-2xl sm:text-3xl text-[#E59216]"
+                  >
+                    {CAPABILITIES[activeCapIdx].title}
+                  </motion.div>
+                </AnimatePresence>
+
+                <div className="h-[2px] w-full bg-[#141517]/12 overflow-hidden">
+                  {!capPaused && (
                     <motion.div
-                      key={CAPABILITIES[activeCapIdx].title}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.28, ease: LUX_EASE }}
-                      className="font-display text-xl font-bold text-[#141517]"
-                    >
-                      {CAPABILITIES[activeCapIdx].title}
-                    </motion.div>
-                  </AnimatePresence>
-                  <div className="h-[2px] w-full bg-[#141517]/12 overflow-hidden">
-                    {!capPaused && (
-                      <motion.div
-                        key={`cap-timer-${activeCapIdx}`}
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: 1 }}
-                        transition={{ duration: 3.4, ease: 'linear' }}
-                        className="h-full origin-left bg-[#0F65D8]"
-                      />
-                    )}
-                  </div>
+                      key={`cap-timer-${activeCapIdx}`}
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 3.4, ease: 'linear' }}
+                      className="h-full origin-left bg-[#0F65D8]"
+                    />
+                  )}
                 </div>
               </div>
             </div>

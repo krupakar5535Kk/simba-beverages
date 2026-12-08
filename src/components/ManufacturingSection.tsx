@@ -1,36 +1,43 @@
-import React from 'react';
-import { motion } from 'motion/react';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { MANUFACTURING_SECTION_COPY, type PageRoute } from '../data/simbaOriginalData';
-import { MagneticButton, SplitTextReveal } from './motion/MotionPrimitives';
+import { LUX_EASE, MagneticButton, SplitTextReveal } from './motion/MotionPrimitives';
 
-const HUB_NODES = [
-  { label: 'Raw Processing', code: '01', x: 64, y: 74 },
-  { label: 'PET Preforms', code: '02', x: 256, y: 74 },
-  { label: 'Hygienic Filling', code: '03', x: 64, y: 206 },
-  { label: 'Kibaha Dispatch', code: '04', x: 256, y: 206 },
+const PROCESS_TAGS = [
+  'Beverage Processing',
+  'Blending & Fermentation',
+  'PET Preform Molding',
+  'In-House Bottle Blowing',
+  'Hygienic Filling',
+  'Quality Control',
 ];
+
+const PANEL_FEATHER =
+  'radial-gradient(ellipse 50% 50% at 50% 50%, #000 44%, rgba(0,0,0,0.72) 68%, transparent 99%)';
 
 export const ManufacturingSection: React.FC<{
   onNavigate: (page: PageRoute) => void;
 }> = ({ onNavigate }) => {
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start end', 'end start'],
+  });
+  const colOneY = useTransform(scrollYProgress, [0, 1], [36, -36]);
+  const colTwoY = useTransform(scrollYProgress, [0, 1], [-30, 30]);
+
   return (
     <section
       id="manufacturing"
-      className="relative overflow-hidden bg-[#141517] text-[#F7F4ED] py-24 sm:py-32 px-5 sm:px-8"
+      ref={sectionRef}
+      className="relative overflow-hidden bg-[#141517] text-[#F7F4ED] pt-24 pb-20 sm:pt-32 sm:pb-24 px-5 sm:px-8"
     >
-      {/* Ambient Technical Studio Glow */}
       <motion.div
         aria-hidden
-        animate={{ scale: [1, 1.22, 1], opacity: [0.16, 0.3, 0.16] }}
-        transition={{ duration: 8.5, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute -right-24 top-12 h-96 w-96 rounded-full bg-[#0F65D8]/28 blur-[130px]"
-      />
-      <motion.div
-        aria-hidden
-        animate={{ scale: [1.1, 0.95, 1.1], opacity: [0.12, 0.24, 0.12] }}
-        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute left-[10%] bottom-10 h-72 w-72 rounded-full bg-[#E59216]/18 blur-[120px]"
+        animate={{ scale: [1, 1.16, 1], opacity: [0.16, 0.28, 0.16] }}
+        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute -right-24 top-12 h-96 w-96 rounded-full bg-[#0F65D8]/24 blur-[130px]"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl grid gap-14 lg:grid-cols-12 items-center">
@@ -60,149 +67,100 @@ export const ManufacturingSection: React.FC<{
           </div>
         </div>
 
-        {/* Right Pure Motion-Graphics Facility Schematic (Zero Boxed Cliché Photos) */}
-        <div className="lg:col-span-6 relative flex items-center justify-center">
-          <div className="relative w-full max-w-[480px] aspect-[4/3] flex items-center justify-center">
-            <svg
-              viewBox="0 0 320 280"
-              className="w-full h-full overflow-visible"
-              aria-label="Kibaha integrated beverage manufacturing schematic"
+        {/* Right Stepped Scroll-Parallax Dual Exhibition (Zero AI Hub Wireframes) */}
+        <div className="lg:col-span-6 grid grid-cols-2 gap-5 sm:gap-7 items-center">
+          {/* Column 1: Moves Upward on Scroll */}
+          <motion.div
+            style={{ y: colOneY }}
+            className="relative rounded-[28px] bg-[#1A1E24] p-5 sm:p-6 overflow-hidden border border-white/10 will-change-transform"
+          >
+            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F5C419] mb-3">
+              01 • Processing
+            </div>
+            <div
+              className="relative h-56 sm:h-72 w-full flex items-center justify-center overflow-hidden"
+              style={{
+                WebkitMaskImage: PANEL_FEATHER,
+                maskImage: PANEL_FEATHER,
+              }}
             >
-              {/* Subtle Blueprint Circle Rings */}
-              <motion.circle
-                cx="160"
-                cy="140"
-                r="116"
-                fill="none"
-                stroke="rgba(255,255,255,0.08)"
-                strokeDasharray="4 6"
-                animate={{ rotate: 360 }}
-                style={{ transformOrigin: '160px 140px' }}
-                transition={{ duration: 42, repeat: Infinity, ease: 'linear' }}
+              <motion.img
+                src="/images/simba/img-11.jpg"
+                alt="Beverage Processing and Blending — Kingston Reserve"
+                animate={{ scale: [0.97, 1.05, 0.97] }}
+                transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+                className="h-full w-full object-contain will-change-transform"
               />
-              <motion.circle
-                cx="160"
-                cy="140"
-                r="76"
-                fill="none"
-                stroke="rgba(245,196,25,0.22)"
-                strokeDasharray="18 10"
-                animate={{ rotate: -360 }}
-                style={{ transformOrigin: '160px 140px' }}
-                transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
-              />
+            </div>
+            <div className="mt-3 font-display text-lg font-bold text-white">
+              Beverage Formulation
+            </div>
+            <p className="mt-1 text-xs text-white/60 leading-relaxed">
+              Multi-category blending, fermentation & bottling precision.
+            </p>
+          </motion.div>
 
-              {/* Animated Signal Flow Paths Linking the 4 Kibaha Pillars */}
-              <motion.path
-                d="M 64 74 C 120 74, 120 140, 160 140 C 200 140, 200 74, 256 74"
-                fill="none"
-                stroke="rgba(245,196,25,0.35)"
-                strokeWidth="1.5"
-                initial={{ pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 1.4, ease: 'easeInOut' }}
+          {/* Column 2: Moves Downward in Opposition */}
+          <motion.div
+            style={{ y: colTwoY }}
+            className="relative rounded-[28px] bg-[#18221A] p-5 sm:p-6 overflow-hidden border border-white/10 mt-8 sm:mt-14 will-change-transform"
+          >
+            <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#F5C419] mb-3">
+              02 • Packaging
+            </div>
+            <div
+              className="relative h-56 sm:h-72 w-full flex items-center justify-center overflow-hidden"
+              style={{
+                WebkitMaskImage: PANEL_FEATHER,
+                maskImage: PANEL_FEATHER,
+              }}
+            >
+              <motion.img
+                src="/images/simba/img-05.jpg"
+                alt="In-House PET Packaging — Mentos Gin"
+                animate={{ scale: [0.98, 1.05, 0.98] }}
+                transition={{
+                  duration: 11,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                  delay: 0.6,
+                }}
+                className="h-full w-full object-contain will-change-transform"
               />
-              <motion.path
-                d="M 64 206 C 120 206, 120 140, 160 140 C 200 140, 200 206, 256 206"
-                fill="none"
-                stroke="rgba(15,101,216,0.5)"
-                strokeWidth="1.5"
-                initial={{ pathLength: 0 }}
-                whileInView={{ pathLength: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 1.4, delay: 0.25, ease: 'easeInOut' }}
-              />
-
-              {/* Moving Telemetry Signal Pulses Flowing Along Paths */}
-              <motion.path
-                d="M 64 74 C 120 74, 120 140, 160 140 C 200 140, 200 206, 256 206"
-                fill="none"
-                stroke="#F5C419"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeDasharray="24 220"
-                animate={{ strokeDashoffset: [244, 0] }}
-                transition={{ duration: 3.4, repeat: Infinity, ease: 'linear' }}
-              />
-              <motion.path
-                d="M 64 206 C 120 206, 120 140, 160 140 C 200 140, 200 74, 256 74"
-                fill="none"
-                stroke="#60A5FA"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeDasharray="22 220"
-                animate={{ strokeDashoffset: [242, 0] }}
-                transition={{ duration: 3.9, repeat: Infinity, ease: 'linear', delay: 1 }}
-              />
-
-              {/* Center Kibaha Hub Core */}
-              <motion.circle
-                cx="160"
-                cy="140"
-                r="28"
-                fill="#141517"
-                stroke="#F5C419"
-                strokeWidth="1.5"
-                animate={{ scale: [1, 1.07, 1] }}
-                style={{ transformOrigin: '160px 140px' }}
-                transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-              />
-              <text
-                x="160"
-                y="137"
-                textAnchor="middle"
-                className="fill-[#F5C419] font-mono text-[8px] font-bold tracking-[0.22em]"
-              >
-                KIBAHA
-              </text>
-              <text
-                x="160"
-                y="149"
-                textAnchor="middle"
-                className="fill-white/80 font-mono text-[7px] tracking-[0.18em]"
-              >
-                SBL HUB
-              </text>
-
-              {/* Corner Telemetry Nodes */}
-              {HUB_NODES.map((node, idx) => (
-                <g key={node.code}>
-                  <motion.circle
-                    cx={node.x}
-                    cy={node.y}
-                    r="11"
-                    fill="#141517"
-                    stroke="rgba(255,255,255,0.28)"
-                    strokeWidth="1.2"
-                  />
-                  <motion.circle
-                    cx={node.x}
-                    cy={node.y}
-                    r="4"
-                    fill="#F5C419"
-                    animate={{ opacity: [1, 0.3, 1], scale: [1, 1.35, 1] }}
-                    style={{ transformOrigin: `${node.x}px ${node.y}px` }}
-                    transition={{
-                      duration: 2.2,
-                      repeat: Infinity,
-                      delay: idx * 0.45,
-                    }}
-                  />
-                  <text
-                    x={node.x}
-                    y={node.y < 140 ? node.y - 19 : node.y + 24}
-                    textAnchor="middle"
-                    className="fill-white/85 font-mono text-[8px] uppercase tracking-[0.16em]"
-                  >
-                    {node.label}
-                  </text>
-                </g>
-              ))}
-            </svg>
-          </div>
+            </div>
+            <div className="mt-3 font-display text-lg font-bold text-white">
+              In-House PET Lines
+            </div>
+            <p className="mt-1 text-xs text-white/60 leading-relaxed">
+              Preform manufacturing & finished bottle presentation.
+            </p>
+          </motion.div>
         </div>
       </div>
+
+      {/* Clean Editorial Process Ribbon Flowing Below */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.6, ease: LUX_EASE }}
+        className="relative z-10 mt-20 border-t border-white/10 pt-6 overflow-hidden"
+      >
+        <motion.div
+          animate={{ x: ['0%', '-50%'] }}
+          transition={{ duration: 30, ease: 'linear', repeat: Infinity }}
+          className="flex w-max items-center whitespace-nowrap gap-10 pr-10 will-change-transform"
+        >
+          {[...PROCESS_TAGS, ...PROCESS_TAGS, ...PROCESS_TAGS].map((tag, i) => (
+            <div key={`${tag}-${i}`} className="flex items-center gap-10">
+              <span className="font-mono text-xs uppercase tracking-[0.24em] text-white/60">
+                {tag}
+              </span>
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F5C419]" />
+            </div>
+          ))}
+        </motion.div>
+      </motion.div>
     </section>
   );
 };

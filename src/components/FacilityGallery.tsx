@@ -129,18 +129,6 @@ export const FacilityGallery: React.FC = () => {
 
         <motion.div
           aria-hidden
-          animate={{ rotate: 360 }}
-          transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15 border-dashed"
-        />
-        <motion.div
-          aria-hidden
-          animate={{ rotate: -360 }}
-          transition={{ duration: 38, repeat: Infinity, ease: 'linear' }}
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#F5C419]/15"
-        />
-        <motion.div
-          aria-hidden
           animate={{ scale: [1, 1.25, 1], opacity: [0.16, 0.34, 0.16] }}
           transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
           className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F5C419]/22 blur-[95px]"
