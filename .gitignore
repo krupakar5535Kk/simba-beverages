@@ -1,0 +1,18 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Vercel Local State & Credentials
+.vercel/
+.env
+.env.*
+!.env.example
+
+# OS & Editor Files
+.DS_Store
+*.log
+npm-debug.log*
+.vercel
+.env*
