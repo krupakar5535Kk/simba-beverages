@@ -60,7 +60,6 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
   const [isHovered, setIsHovered] = useState(false);
   const [activePillar, setActivePillar] = useState(1);
   const [prevPillar, setPrevPillar] = useState(1);
-  const [pillarHovered, setPillarHovered] = useState(false);
   const [pillarManualPaused, setPillarManualPaused] = useState(false);
 
   const marqueeStripRef = useRef<HTMLDivElement>(null);
@@ -79,12 +78,12 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
   };
 
   useEffect(() => {
-    if (pillarHovered || pillarManualPaused || modalBrand) return;
-    const timer = window.setInterval(() => {
+    if (pillarManualPaused || modalBrand) return;
+    const timer = window.setTimeout(() => {
       selectPillar((curr) => curr + 1);
     }, 3600);
-    return () => window.clearInterval(timer);
-  }, [pillarHovered, pillarManualPaused, modalBrand]);
+    return () => window.clearTimeout(timer);
+  }, [activePillar, pillarManualPaused, modalBrand]);
 
   // Continuous 60fps horizontal motion engine for OUR BRANDS
   const baseX = useMotionValue(0);
@@ -453,11 +452,7 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
           </div>
 
           {/* 3D Horizontal Rotating Pillar Carousel */}
-          <div
-            onMouseEnter={() => setPillarHovered(true)}
-            onMouseLeave={() => setPillarHovered(false)}
-            className="relative w-full h-[465px] sm:h-[490px] flex items-center justify-center [perspective:1400px]"
-          >
+          <div className="relative w-full h-[465px] sm:h-[490px] flex items-center justify-center [perspective:1400px]">
             {REFERENCE_EDITORIAL_PILLARS.map((pillar, i) => {
               const total = REFERENCE_EDITORIAL_PILLARS.length;
               const getSlot = (idx: number, centerIdx: number): -1 | 0 | 1 => {
@@ -517,13 +512,13 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
                   {/* Subtle Gold Sweep Highlight on Center Spotlight Card */}
                   {isCenter && (
                     <motion.div
-                      key={`pillar-progress-${activePillar}-${pillarHovered || pillarManualPaused}`}
+                      key={`pillar-progress-${activePillar}-${pillarManualPaused}`}
                       initial={{ scaleX: 0 }}
                       animate={{
-                        scaleX: pillarHovered || pillarManualPaused ? 0 : 1,
+                        scaleX: pillarManualPaused ? 0 : 1,
                       }}
                       transition={{
-                        duration: pillarHovered || pillarManualPaused ? 0.2 : 3.6,
+                        duration: pillarManualPaused ? 0.2 : 3.6,
                         ease: 'linear',
                       }}
                       className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] origin-left bg-[#F5C419]"
