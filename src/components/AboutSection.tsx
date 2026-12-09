@@ -33,7 +33,7 @@ const FEATURED_TRIAD = [
 ].filter(Boolean);
 
 const BOTTLE_FEATHER =
-  'radial-gradient(ellipse 46% 54% at 50% 50%, #000 76%, rgba(0,0,0,0.8) 89%, rgba(0,0,0,0.2) 97%, transparent 100%)';
+  'radial-gradient(ellipse 46% 49% at 50% 50%, #000 72%, rgba(0,0,0,0.65) 86%, rgba(0,0,0,0.14) 95%, transparent 99%)';
 
 export const AboutSection: React.FC<{
   onNavigate: (page: PageRoute) => void;

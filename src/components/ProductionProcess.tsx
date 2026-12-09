@@ -4,7 +4,7 @@ import { PRODUCTION_STEPS } from '../data/simbaOriginalData';
 import { SplitTextReveal } from './motion/MotionPrimitives';
 
 const PROCESS_FEATHER =
-  'radial-gradient(ellipse 48% 55% at 50% 50%, #000 76%, rgba(0,0,0,0.8) 89%, rgba(0,0,0,0.2) 97%, transparent 100%)';
+  'radial-gradient(ellipse 47% 49% at 50% 50%, #000 72%, rgba(0,0,0,0.65) 86%, rgba(0,0,0,0.14) 95%, transparent 99%)';
 
 export const ProductionProcess: React.FC = () => {
   const trackRef = useRef<HTMLDivElement>(null);

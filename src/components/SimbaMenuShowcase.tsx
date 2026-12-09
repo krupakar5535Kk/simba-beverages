@@ -40,7 +40,7 @@ const MENU_FILTERS: BrandFilter[] = [
 ];
 
 const FEATHER_MASK =
-  'radial-gradient(ellipse 46% 54% at 50% 50%, #000 74%, rgba(0,0,0,0.8) 88%, rgba(0,0,0,0.18) 97%, transparent 100%)';
+  'radial-gradient(ellipse 46% 49% at 50% 50%, #000 70%, rgba(0,0,0,0.65) 85%, rgba(0,0,0,0.14) 95%, transparent 99%)';
 
 interface SimbaMenuShowcaseProps {
   onSelectHeroBrand: (heroIndex: number) => void;

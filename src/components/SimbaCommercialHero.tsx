@@ -411,18 +411,18 @@ export const SimbaCommercialHero: React.FC<SimbaCommercialHeroProps> = ({
                       duration: 0.78,
                       ease: LUX_EASE,
                     }}
-                    className="relative h-[360px] sm:h-[460px] md:h-[500px] lg:h-[560px] max-w-full aspect-[2/3] p-2 flex items-center justify-center overflow-hidden"
+                    className="relative h-[380px] sm:h-[480px] md:h-[520px] lg:h-[580px] max-w-full aspect-[2/3] px-2 py-4 flex items-center justify-center overflow-hidden"
                     style={{
                       WebkitMaskImage:
-                        'radial-gradient(ellipse 46% 55% at 50% 50%, #000 78%, rgba(0,0,0,0.82) 90%, rgba(0,0,0,0.2) 97%, transparent 100%)',
+                        'radial-gradient(ellipse 46% 49% at 50% 50%, #000 72%, rgba(0,0,0,0.65) 86%, rgba(0,0,0,0.14) 95%, transparent 99%)',
                       maskImage:
-                        'radial-gradient(ellipse 46% 55% at 50% 50%, #000 78%, rgba(0,0,0,0.82) 90%, rgba(0,0,0,0.2) 97%, transparent 100%)',
+                        'radial-gradient(ellipse 46% 49% at 50% 50%, #000 72%, rgba(0,0,0,0.65) 86%, rgba(0,0,0,0.14) 95%, transparent 99%)',
                     }}
                   >
                     <motion.img
                       src={activeFormat.image}
                       alt={`${activeBrand.name} — ${activeFormat.label}`}
-                      animate={{ scale: [0.95, 0.99, 0.95] }}
+                      animate={{ scale: [0.96, 1.0, 0.96] }}
                       transition={{
                         duration: 9.5,
                         repeat: Infinity,

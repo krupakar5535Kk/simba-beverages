@@ -5,7 +5,7 @@ import { GALLERY_ITEMS, type GalleryItemEntry } from '../data/simbaOriginalData'
 import { LUX_EASE, SimbaLogoMark, SplitTextReveal } from './motion/MotionPrimitives';
 
 const REEL_FEATHER =
-  'radial-gradient(ellipse 46% 54% at 50% 50%, #000 76%, rgba(0,0,0,0.82) 89%, rgba(0,0,0,0.2) 97%, transparent 100%)';
+  'radial-gradient(ellipse 46% 49% at 50% 50%, #000 72%, rgba(0,0,0,0.65) 86%, rgba(0,0,0,0.14) 95%, transparent 99%)';
 
 export const FacilityGallery: React.FC = () => {
   const [activeItem, setActiveItem] = useState<GalleryItemEntry | null>(null);
