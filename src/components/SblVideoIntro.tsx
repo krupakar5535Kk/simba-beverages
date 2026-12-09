@@ -179,12 +179,12 @@ export const SblVideoIntro: React.FC<SblVideoIntroProps> = ({
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: videoReady ? 1 : 0.85, scale: 1 }}
           transition={{ duration: 0.7, ease: LUX_EASE }}
-          className="relative w-full max-w-[1320px] aspect-video max-h-[76vh] flex items-center justify-center overflow-hidden"
+          className="relative w-full max-w-[1360px] aspect-video max-h-[78vh] flex items-center justify-center overflow-hidden"
           style={{
             WebkitMaskImage:
-              'radial-gradient(ellipse 90% 88% at 50% 49%, #000 68%, rgba(0,0,0,0.68) 86%, transparent 99%)',
+              'radial-gradient(ellipse 94% 92% at 50% 50%, #000 76%, rgba(0,0,0,0.82) 90%, transparent 100%)',
             maskImage:
-              'radial-gradient(ellipse 90% 88% at 50% 49%, #000 68%, rgba(0,0,0,0.68) 86%, transparent 99%)',
+              'radial-gradient(ellipse 94% 92% at 50% 50%, #000 76%, rgba(0,0,0,0.82) 90%, transparent 100%)',
           }}
         >
           <video

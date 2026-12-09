@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   QUALITY_PILLARS,
@@ -7,6 +7,16 @@ import {
 import { LUX_EASE, SplitTextReveal } from './motion/MotionPrimitives';
 
 export const QualitySection: React.FC = () => {
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  // Continuous gentle rhythm spotlight across quality pillars without freezing on hover
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      setActiveIdx((curr) => (curr + 1) % QUALITY_PILLARS.length);
+    }, 3200);
+    return () => window.clearTimeout(t);
+  }, [activeIdx]);
+
   return (
     <section
       id="quality"
@@ -20,10 +30,10 @@ export const QualitySection: React.FC = () => {
             </div>
             <SplitTextReveal
               lines={[
-                { text: 'Quality Begins Before' },
+                { text: 'QUALITY BEGINS BEFORE' },
                 { text: 'Production Starts.', serifItalic: true, accent: true },
               ]}
-              className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#141517]"
+              className="font-condensed text-5xl sm:text-6xl lg:text-[4.5rem] font-extrabold uppercase tracking-[-0.02em] text-[#141517]"
             />
           </div>
 
@@ -32,48 +42,68 @@ export const QualitySection: React.FC = () => {
           </p>
         </div>
 
-        {/* Clean Editorial Unboxed 3-Column Hairline Motion Grid */}
+        {/* Synchronized Editorial Unboxed 3-Column Hairline Motion Ledger */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-14">
-          {QUALITY_PILLARS.map((pillar, idx) => (
-            <motion.article
-              key={pillar.index}
-              initial={{ opacity: 0, y: 22 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: idx * 0.06, duration: 0.55, ease: LUX_EASE }}
-              whileHover={{ y: -5 }}
-              className="group relative pt-6"
-            >
-              {/* Animated Top Hairline Rule Reveal + Hover Accent Expand */}
-              <motion.span
-                initial={{ scaleX: 0 }}
-                whileInView={{ scaleX: 1 }}
+          {QUALITY_PILLARS.map((pillar, idx) => {
+            const isActive = idx === activeIdx;
+            return (
+              <motion.article
+                key={pillar.index}
+                onClick={() => setActiveIdx(idx)}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: idx * 0.06, duration: 0.7, ease: LUX_EASE }}
-                className="pointer-events-none absolute top-0 left-0 right-0 h-[1px] origin-left bg-[#141517]/18"
-              />
-              <span
-                aria-hidden
-                className="pointer-events-none absolute top-0 left-0 h-[2px] w-0 bg-[#E59216] transition-all duration-500 group-hover:w-full"
-              />
+                transition={{ delay: idx * 0.06, duration: 0.55, ease: LUX_EASE }}
+                whileHover={{ y: -5 }}
+                className="group relative pt-6 cursor-pointer"
+              >
+                {/* Animated Top Hairline Rule + Shared Spotlight Gold Beam */}
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute top-0 left-0 right-0 h-[1px] bg-[#141517]/14"
+                />
+                {isActive && (
+                  <motion.span
+                    layoutId="quality-active-beam"
+                    transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                    className="pointer-events-none absolute top-0 left-0 right-0 h-[2.5px] bg-[#E59216]"
+                  />
+                )}
 
-              <div className="flex items-baseline justify-between gap-4 mb-5">
-                <span className="font-condensed text-5xl font-extrabold text-[#141517]/15 group-hover:text-[#E59216] transition-colors">
-                  {pillar.index}
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#0F65D8]">
-                  SBL Standard
-                </span>
-              </div>
+                <div className="flex items-baseline justify-between gap-4 mb-5">
+                  <span
+                    className={`font-condensed text-5xl font-extrabold transition-colors duration-300 ${
+                      isActive
+                        ? 'text-[#E59216]'
+                        : 'text-[#141517]/18 group-hover:text-[#141517]/45'
+                    }`}
+                  >
+                    {pillar.index}
+                  </span>
+                  <span
+                    className={`font-mono text-[10px] uppercase tracking-[0.2em] transition-colors ${
+                      isActive ? 'text-[#0F65D8] font-bold' : 'text-[#5A5D63]'
+                    }`}
+                  >
+                    SBL Standard
+                  </span>
+                </div>
 
-              <h3 className="font-display text-2xl font-bold text-[#141517] group-hover:text-[#0F65D8] transition-colors">
-                {pillar.title}
-              </h3>
-              <p className="mt-2.5 text-sm sm:text-base text-[#3A3D42] leading-relaxed">
-                {pillar.description}
-              </p>
-            </motion.article>
-          ))}
+                <h3
+                  className={`font-condensed text-3xl font-extrabold uppercase tracking-tight transition-colors ${
+                    isActive
+                      ? 'text-[#0F65D8]'
+                      : 'text-[#141517] group-hover:text-[#0F65D8]'
+                  }`}
+                >
+                  {pillar.title}
+                </h3>
+                <p className="mt-2.5 text-sm sm:text-base text-[#3A3D42] leading-relaxed">
+                  {pillar.description}
+                </p>
+              </motion.article>
+            );
+          })}
         </div>
       </div>
     </section>

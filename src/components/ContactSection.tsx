@@ -40,10 +40,10 @@ export const ContactSection: React.FC<{
           </div>
           <SplitTextReveal
             lines={[
-              { text: "Let's Build" },
+              { text: "LET'S BUILD" },
               { text: 'Something Great.', serifItalic: true, accent: true },
             ]}
-            className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#141517]"
+            className="font-condensed text-5xl sm:text-6xl font-extrabold uppercase tracking-[-0.02em] text-[#141517]"
           />
           <p className="mt-5 text-base text-[#3A3D42] leading-relaxed">
             Whether you are a distributor, supplier, investor, potential partner, or simply want to

@@ -35,7 +35,6 @@ export const SimbaCommercialHero: React.FC<SimbaCommercialHeroProps> = ({
   const [formatIndex, setFormatIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [isPointerHovering, setIsPointerHovering] = useState(false);
 
   const stageRef = useRef<HTMLElement>(null);
   const activeBrand =
@@ -83,16 +82,16 @@ export const SimbaCommercialHero: React.FC<SimbaCommercialHeroProps> = ({
     onChangeBrandIndex(normalized);
   };
 
-  // Automatic one-by-one Framer Motion brand progression (pauses gently while hovering stage)
+  // Automatic one-by-one Framer Motion brand progression (stays active unless manually paused)
   useEffect(() => {
-    if (showIntroCurtain || !isPlaying || isPointerHovering) return;
+    if (showIntroCurtain || !isPlaying) return;
 
     const timer = window.setTimeout(() => {
       stepBrand(1);
     }, SLIDE_DURATION_MS);
 
     return () => window.clearTimeout(timer);
-  }, [showIntroCurtain, isPlaying, isPointerHovering, stepBrand]);
+  }, [showIntroCurtain, isPlaying, stepBrand]);
 
   // Keyboard arrow navigation
   useEffect(() => {
@@ -368,12 +367,8 @@ export const SimbaCommercialHero: React.FC<SimbaCommercialHeroProps> = ({
             </AnimatePresence>
           </div>
 
-          {/* RIGHT / CENTER BOTTLE VISUAL — Borderless Feathered Studio Photography */}
-          <div
-            onMouseEnter={() => setIsPointerHovering(true)}
-            onMouseLeave={() => setIsPointerHovering(false)}
-            className="md:col-span-6 lg:col-span-6 order-1 md:order-2 relative flex items-center justify-center"
-          >
+          {/* RIGHT / CENTER BOTTLE VISUAL — Borderless Feathered Full-Bottle Studio Photography */}
+          <div className="md:col-span-6 lg:col-span-6 order-1 md:order-2 relative flex items-center justify-center">
             {/* Ambient Stage Floor Shadow */}
             <div
               aria-hidden
@@ -386,7 +381,7 @@ export const SimbaCommercialHero: React.FC<SimbaCommercialHeroProps> = ({
             >
               <motion.div
                 style={{ y: bottleParallaxY }}
-                animate={{ y: [0, -10, 0] }}
+                animate={{ y: [0, -8, 0] }}
                 transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
                 className="relative flex items-center justify-center will-change-transform"
               >
@@ -416,18 +411,18 @@ export const SimbaCommercialHero: React.FC<SimbaCommercialHeroProps> = ({
                       duration: 0.78,
                       ease: LUX_EASE,
                     }}
-                    className="relative w-[290px] sm:w-[390px] md:w-[400px] lg:w-[490px] aspect-[3/4] flex items-center justify-center overflow-hidden"
+                    className="relative h-[360px] sm:h-[460px] md:h-[500px] lg:h-[560px] max-w-full aspect-[2/3] p-2 flex items-center justify-center overflow-hidden"
                     style={{
                       WebkitMaskImage:
-                        'radial-gradient(ellipse 46% 48% at 50% 50%, #000 44%, rgba(0,0,0,0.72) 66%, rgba(0,0,0,0.2) 86%, transparent 99%)',
+                        'radial-gradient(ellipse 46% 55% at 50% 50%, #000 78%, rgba(0,0,0,0.82) 90%, rgba(0,0,0,0.2) 97%, transparent 100%)',
                       maskImage:
-                        'radial-gradient(ellipse 46% 48% at 50% 50%, #000 44%, rgba(0,0,0,0.72) 66%, rgba(0,0,0,0.2) 86%, transparent 99%)',
+                        'radial-gradient(ellipse 46% 55% at 50% 50%, #000 78%, rgba(0,0,0,0.82) 90%, rgba(0,0,0,0.2) 97%, transparent 100%)',
                     }}
                   >
                     <motion.img
                       src={activeFormat.image}
                       alt={`${activeBrand.name} — ${activeFormat.label}`}
-                      animate={{ scale: [0.97, 1.02, 0.97] }}
+                      animate={{ scale: [0.95, 0.99, 0.95] }}
                       transition={{
                         duration: 9.5,
                         repeat: Infinity,
@@ -447,7 +442,7 @@ export const SimbaCommercialHero: React.FC<SimbaCommercialHeroProps> = ({
       <div className="relative z-30 mx-auto max-w-7xl w-full px-5 sm:px-10 lg:px-14">
         {/* Continuous Hairline Clip Progress */}
         <div className="h-[1.5px] w-full bg-white/15 overflow-hidden mb-3.5">
-          {isPlaying && !isPointerHovering && !showIntroCurtain ? (
+          {isPlaying && !showIntroCurtain ? (
             <motion.div
               key={`timeline-${activeBrand.id}`}
               initial={{ scaleX: 0 }}

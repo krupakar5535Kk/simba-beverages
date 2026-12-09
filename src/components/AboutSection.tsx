@@ -33,7 +33,7 @@ const FEATURED_TRIAD = [
 ].filter(Boolean);
 
 const BOTTLE_FEATHER =
-  'radial-gradient(ellipse 46% 48% at 50% 50%, #000 44%, rgba(0,0,0,0.72) 66%, rgba(0,0,0,0.2) 86%, transparent 99%)';
+  'radial-gradient(ellipse 46% 54% at 50% 50%, #000 76%, rgba(0,0,0,0.8) 89%, rgba(0,0,0,0.2) 97%, transparent 100%)';
 
 export const AboutSection: React.FC<{
   onNavigate: (page: PageRoute) => void;
@@ -101,10 +101,10 @@ export const AboutSection: React.FC<{
 
           <SplitTextReveal
             lines={[
-              { text: 'A Tanzanian Company' },
+              { text: 'A TANZANIAN COMPANY' },
               { text: 'Built to Last.', serifItalic: true, accent: true },
             ]}
-            className="font-display text-4xl sm:text-6xl lg:text-[4.75rem] font-bold tracking-tight"
+            className="font-condensed text-5xl sm:text-7xl lg:text-[5.25rem] font-extrabold uppercase tracking-[-0.02em]"
           />
 
           <motion.blockquote
@@ -171,12 +171,12 @@ export const AboutSection: React.FC<{
         className="relative bg-[#F7F4ED] text-[#141517] py-24 sm:py-32 px-5 sm:px-8 overflow-hidden"
       >
         <div className="mx-auto max-w-7xl grid gap-14 lg:grid-cols-12 items-center">
-          {/* Left Open Studio Showcase (Seamless Soft Radial Presentation, Rotating Classics) */}
+          {/* Left Kinetic 3D Studio Showcase (Full-Height Bottle + Horizontal Depth Flip) */}
           <motion.div
             style={{ y: stageParallaxY }}
             className="lg:col-span-5 relative flex flex-col items-center justify-center will-change-transform"
           >
-            <div className="relative w-full max-w-[380px] aspect-[3/4] rounded-[36px] bg-[#141517] flex items-center justify-center overflow-hidden shadow-[0_32px_70px_rgba(20,21,23,0.16)]">
+            <div className="relative w-full max-w-[360px] aspect-[2/3] rounded-[34px] bg-gradient-to-b from-[#17191C] via-[#131715] to-[#0D0F12] flex items-center justify-center overflow-hidden shadow-[0_32px_70px_rgba(20,21,23,0.18)] [perspective:1200px]">
               {/* Dynamic ambient glow matching the currently active bottle */}
               <motion.div
                 aria-hidden
@@ -191,14 +191,23 @@ export const AboutSection: React.FC<{
                 className="pointer-events-none absolute inset-10 rounded-full blur-3xl opacity-75"
               />
 
+              {/* Subtle Top Crown Hairline & Index Watermark */}
+              <span
+                aria-hidden
+                className="pointer-events-none select-none absolute top-7 font-condensed text-[5.2rem] font-extrabold uppercase leading-none text-white/[0.04] whitespace-nowrap"
+              >
+                {currentShowcase.watermark}
+              </span>
+
               <AnimatePresence mode="wait">
                 <motion.div
                   key={currentShowcase.id}
-                  initial={{ opacity: 0, x: 42, scale: 0.94 }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
-                  exit={{ opacity: 0, x: -42, scale: 0.94 }}
+                  initial={{ opacity: 0, x: 56, rotateY: -18, scale: 0.92 }}
+                  animate={{ opacity: 1, x: 0, rotateY: 0, scale: 1 }}
+                  exit={{ opacity: 0, x: -56, rotateY: 18, scale: 0.92 }}
                   transition={{ duration: 0.65, ease: LUX_EASE }}
-                  className="relative z-10 h-full w-full flex items-center justify-center p-6"
+                  style={{ transformStyle: 'preserve-3d' }}
+                  className="relative z-10 h-full w-full flex items-center justify-center p-4"
                 >
                   <div
                     className="h-full w-full flex items-center justify-center overflow-hidden"
@@ -210,7 +219,7 @@ export const AboutSection: React.FC<{
                     <motion.img
                       src={currentShowcase.image}
                       alt={`${currentShowcase.name} — Simba Beverages`}
-                      animate={{ y: [0, -8, 0], scale: [0.98, 1.03, 0.98] }}
+                      animate={{ y: [0, -6, 0], scale: [0.96, 1.0, 0.96] }}
                       transition={{
                         duration: 7,
                         repeat: Infinity,
@@ -259,10 +268,10 @@ export const AboutSection: React.FC<{
             </div>
             <SplitTextReveal
               lines={[
-                { text: 'Rooted in Kibaha.' },
+                { text: 'ROOTED IN KIBAHA.' },
                 { text: 'Crafted to Endure.', serifItalic: true, accent: true },
               ]}
-              className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#141517]"
+              className="font-condensed text-4xl sm:text-6xl font-extrabold uppercase tracking-[-0.02em] text-[#141517]"
             />
 
             <div className="mt-6 space-y-4 text-base text-[#3A3D42] leading-relaxed">

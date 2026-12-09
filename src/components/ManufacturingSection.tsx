@@ -14,7 +14,7 @@ const PROCESS_TAGS = [
 ];
 
 const PANEL_FEATHER =
-  'radial-gradient(ellipse 50% 50% at 50% 50%, #000 44%, rgba(0,0,0,0.72) 68%, transparent 99%)';
+  'radial-gradient(ellipse 48% 55% at 50% 50%, #000 76%, rgba(0,0,0,0.8) 89%, rgba(0,0,0,0.2) 97%, transparent 100%)';
 
 export const ManufacturingSection: React.FC<{
   onNavigate: (page: PageRoute) => void;
@@ -47,10 +47,10 @@ export const ManufacturingSection: React.FC<{
           </div>
           <SplitTextReveal
             lines={[
-              { text: 'From Production to Packaging —' },
+              { text: 'FROM PRODUCTION TO PACKAGING —' },
               { text: 'Under One Vision.', serifItalic: true, accent: true },
             ]}
-            className="font-display text-3xl sm:text-5xl font-bold tracking-tight"
+            className="font-condensed text-4xl sm:text-6xl font-extrabold uppercase tracking-[-0.02em]"
           />
 
           <div className="mt-6 space-y-4 text-base text-white/80 leading-relaxed">
@@ -78,7 +78,7 @@ export const ManufacturingSection: React.FC<{
               01 • Processing
             </div>
             <div
-              className="relative h-56 sm:h-72 w-full flex items-center justify-center overflow-hidden"
+              className="relative h-64 sm:h-80 w-full flex items-center justify-center overflow-hidden p-2"
               style={{
                 WebkitMaskImage: PANEL_FEATHER,
                 maskImage: PANEL_FEATHER,
@@ -87,7 +87,7 @@ export const ManufacturingSection: React.FC<{
               <motion.img
                 src="/images/simba/img-11.jpg"
                 alt="Beverage Processing and Blending — Kingston Reserve"
-                animate={{ scale: [0.97, 1.05, 0.97] }}
+                animate={{ scale: [0.96, 1.0, 0.96] }}
                 transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
                 className="h-full w-full object-contain will-change-transform"
               />
@@ -109,7 +109,7 @@ export const ManufacturingSection: React.FC<{
               02 • Packaging
             </div>
             <div
-              className="relative h-56 sm:h-72 w-full flex items-center justify-center overflow-hidden"
+              className="relative h-64 sm:h-80 w-full flex items-center justify-center overflow-hidden p-2"
               style={{
                 WebkitMaskImage: PANEL_FEATHER,
                 maskImage: PANEL_FEATHER,
@@ -118,7 +118,7 @@ export const ManufacturingSection: React.FC<{
               <motion.img
                 src="/images/simba/img-05.jpg"
                 alt="In-House PET Packaging — Mentos Gin"
-                animate={{ scale: [0.98, 1.05, 0.98] }}
+                animate={{ scale: [0.96, 1.0, 0.96] }}
                 transition={{
                   duration: 11,
                   repeat: Infinity,

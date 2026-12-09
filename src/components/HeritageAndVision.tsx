@@ -66,10 +66,10 @@ export const HeritageAndVision: React.FC<{
             </div>
             <SplitTextReveal
               lines={[
-                { text: 'Proudly Tanzanian.' },
+                { text: 'PROUDLY TANZANIAN.' },
                 { text: 'Built for Africa.', serifItalic: true, accent: true },
               ]}
-              className="font-display text-4xl sm:text-6xl font-bold tracking-tight"
+              className="font-condensed text-5xl sm:text-7xl font-extrabold uppercase tracking-[-0.02em]"
             />
           </div>
 
@@ -99,10 +99,10 @@ export const HeritageAndVision: React.FC<{
           </div>
           <SplitTextReveal
             lines={[
-              { text: 'Building a Beverage Company' },
+              { text: 'BUILDING A BEVERAGE COMPANY' },
               { text: 'for Tomorrow.', serifItalic: true, accent: true },
             ]}
-            className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-[#141517] flex flex-col items-center"
+            className="font-condensed text-4xl sm:text-6xl lg:text-[4.5rem] font-extrabold uppercase tracking-[-0.02em] text-[#141517] flex flex-col items-center"
           />
           <motion.p
             initial={{ opacity: 0, y: 16 }}
@@ -125,10 +125,10 @@ export const HeritageAndVision: React.FC<{
             </div>
             <SplitTextReveal
               lines={[
-                { text: 'Our Core' },
+                { text: 'OUR CORE' },
                 { text: 'Values.', serifItalic: true, accent: true },
               ]}
-              className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#141517]"
+              className="font-condensed text-5xl sm:text-6xl font-extrabold uppercase tracking-[-0.02em] text-[#141517]"
             />
           </div>
 

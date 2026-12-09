@@ -4,7 +4,7 @@ import { PRODUCTION_STEPS } from '../data/simbaOriginalData';
 import { SplitTextReveal } from './motion/MotionPrimitives';
 
 const PROCESS_FEATHER =
-  'radial-gradient(ellipse 52% 52% at 50% 48%, #000 44%, rgba(0,0,0,0.7) 72%, transparent 98%)';
+  'radial-gradient(ellipse 48% 55% at 50% 50%, #000 76%, rgba(0,0,0,0.8) 89%, rgba(0,0,0,0.2) 97%, transparent 100%)';
 
 export const ProductionProcess: React.FC = () => {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -47,10 +47,10 @@ export const ProductionProcess: React.FC = () => {
               </div>
               <SplitTextReveal
                 lines={[
-                  { text: 'From Raw Materials' },
+                  { text: 'FROM RAW MATERIALS' },
                   { text: 'to Distribution.', serifItalic: true, accent: true },
                 ]}
-                className="font-display text-4xl xl:text-5xl font-bold tracking-tight text-[#141517]"
+                className="font-condensed text-4xl xl:text-6xl font-extrabold uppercase tracking-[-0.02em] text-[#141517]"
               />
             </div>
 

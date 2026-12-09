@@ -5,7 +5,7 @@ import { GALLERY_ITEMS, type GalleryItemEntry } from '../data/simbaOriginalData'
 import { LUX_EASE, SimbaLogoMark, SplitTextReveal } from './motion/MotionPrimitives';
 
 const REEL_FEATHER =
-  'radial-gradient(ellipse 46% 48% at 50% 50%, #000 44%, rgba(0,0,0,0.72) 66%, rgba(0,0,0,0.2) 86%, transparent 99%)';
+  'radial-gradient(ellipse 46% 54% at 50% 50%, #000 76%, rgba(0,0,0,0.82) 89%, rgba(0,0,0,0.2) 97%, transparent 100%)';
 
 export const FacilityGallery: React.FC = () => {
   const [activeItem, setActiveItem] = useState<GalleryItemEntry | null>(null);
@@ -53,10 +53,10 @@ export const FacilityGallery: React.FC = () => {
             </div>
             <SplitTextReveal
               lines={[
-                { text: 'SBL Craft &' },
+                { text: 'SBL CRAFT &' },
                 { text: 'Signature Bottles.', serifItalic: true, accent: true },
               ]}
-              className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#141517]"
+              className="font-condensed text-5xl sm:text-6xl font-extrabold uppercase tracking-[-0.02em] text-[#141517]"
             />
           </div>
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#5A5D63]">
