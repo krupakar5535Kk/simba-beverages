@@ -58,9 +58,33 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
   const [modalFormatIdx, setModalFormatIdx] = useState(0);
   const [autoScrolling, setAutoScrolling] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
+  const [activePillar, setActivePillar] = useState(1);
+  const [prevPillar, setPrevPillar] = useState(1);
+  const [pillarHovered, setPillarHovered] = useState(false);
+  const [pillarManualPaused, setPillarManualPaused] = useState(false);
 
-  const craftRef = useRef<HTMLElement>(null);
   const marqueeStripRef = useRef<HTMLDivElement>(null);
+
+  const selectPillar = (nextOrUpdater: number | ((prev: number) => number)) => {
+    setActivePillar((curr) => {
+      const raw =
+        typeof nextOrUpdater === 'function' ? nextOrUpdater(curr) : nextOrUpdater;
+      const total = REFERENCE_EDITORIAL_PILLARS.length;
+      const normalized = ((raw % total) + total) % total;
+      if (normalized !== curr) {
+        setPrevPillar(curr);
+      }
+      return normalized;
+    });
+  };
+
+  useEffect(() => {
+    if (pillarHovered || pillarManualPaused || modalBrand) return;
+    const timer = window.setInterval(() => {
+      selectPillar((curr) => curr + 1);
+    }, 3600);
+    return () => window.clearInterval(timer);
+  }, [pillarHovered, pillarManualPaused, modalBrand]);
 
   // Continuous 60fps horizontal motion engine for OUR BRANDS
   const baseX = useMotionValue(0);
@@ -103,16 +127,6 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
     offset: ['start end', 'end start'],
   });
   const scrollShift = useTransform(marqueeProgress, [0, 1], ['0%', '-12%']);
-
-  // Staggered vertical parallax on craftsmanship showcase columns
-  const { scrollYProgress: craftProgress } = useScroll({
-    target: craftRef,
-    offset: ['start end', 'end start'],
-  });
-  const pillarOffsetLeft = useTransform(craftProgress, [0, 1], [22, -22]);
-  const pillarOffsetCenter = useTransform(craftProgress, [0, 1], [-14, 14]);
-  const pillarOffsetRight = useTransform(craftProgress, [0, 1], [28, -24]);
-  const pillarOffsets = [pillarOffsetLeft, pillarOffsetCenter, pillarOffsetRight];
 
   const handleOpenInHero = (e: React.MouseEvent, brand: BrandEntry) => {
     e.stopPropagation();
@@ -403,11 +417,10 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
       </section>
 
       {/* ================================================================
-          SECTION 2: DARK CRAFTSMANSHIP PILLARS + DUAL COUNTER-FLOW MARQUEE + QUOTE
+          SECTION 2: HORIZONTAL 3D ROTATING CRAFTSMANSHIP PILLARS + MARQUEE + QUOTE
          ================================================================ */}
       <section
         id="craftsmanship-pillars"
-        ref={craftRef}
         className="relative bg-[#132215] text-[#F7F4ED] pt-24 pb-24 sm:pt-32 sm:pb-28 overflow-hidden"
       >
         <div
@@ -416,7 +429,7 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
         />
 
         <div className="relative z-10 mx-auto max-w-[1400px] px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 sm:mb-14">
             <div>
               <div className="flex items-center gap-3 mb-4">
                 <span className="h-2 w-2 rounded-full bg-[#F5C419]" />
@@ -439,62 +452,216 @@ export const SimbaMenuShowcase: React.FC<SimbaMenuShowcaseProps> = ({
             </p>
           </div>
 
-          {/* 3 Staggered Scroll-Parallax Craftsmanship Pillars */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
-            {REFERENCE_EDITORIAL_PILLARS.map((pillar, i) => (
-              <motion.div
-                key={pillar.num}
-                style={{ y: pillarOffsets[i] }}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.55, delay: i * 0.08, ease: LUX_EASE }}
-                whileHover={{ y: -8 }}
-                className={`group relative flex flex-col justify-between overflow-hidden rounded-[28px] p-6 sm:p-7 border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.35)] will-change-transform ${pillar.cardClass}`}
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-condensed text-5xl font-extrabold text-white/25 group-hover:text-[#F5C419] transition-colors">
-                    {pillar.num}
-                  </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/75">
-                    SBL Standard
-                  </span>
-                </div>
+          {/* 3D Horizontal Rotating Pillar Carousel */}
+          <div
+            onMouseEnter={() => setPillarHovered(true)}
+            onMouseLeave={() => setPillarHovered(false)}
+            className="relative w-full h-[465px] sm:h-[490px] flex items-center justify-center [perspective:1400px]"
+          >
+            {REFERENCE_EDITORIAL_PILLARS.map((pillar, i) => {
+              const total = REFERENCE_EDITORIAL_PILLARS.length;
+              const getSlot = (idx: number, centerIdx: number): -1 | 0 | 1 => {
+                const diff = (idx - centerIdx + total) % total;
+                if (diff === 0) return 0;
+                return diff === 1 ? 1 : -1;
+              };
 
-                {/* Borderless Radial-Feathered Photography Showcase */}
-                <div
-                  className="relative h-56 w-full flex items-center justify-center overflow-hidden mb-5"
-                  style={{
-                    WebkitMaskImage: FEATHER_MASK,
-                    maskImage: FEATHER_MASK,
+              const slot = getSlot(i, activePillar);
+              const prevSlot = getSlot(i, prevPillar);
+              const isCenter = slot === 0;
+              const isBackWrap = Math.abs(slot - prevSlot) === 2;
+
+              return (
+                <motion.div
+                  key={pillar.num}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${pillar.num} ${pillar.title}`}
+                  aria-pressed={isCenter}
+                  onClick={() => {
+                    if (isCenter) {
+                      selectPillar((curr) => curr + 1);
+                    } else {
+                      selectPillar(i);
+                    }
                   }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      selectPillar(isCenter ? (curr) => curr + 1 : i);
+                    }
+                  }}
+                  animate={{
+                    x: slot === 0 ? '0%' : slot === 1 ? '106%' : '-106%',
+                    scale: isCenter ? 1.03 : isBackWrap ? 0.84 : 0.9,
+                    rotateY: slot === 0 ? 0 : slot === 1 ? -14 : 14,
+                    opacity: isCenter ? 1 : isBackWrap ? 0.72 : 0.85,
+                    y: isCenter ? -6 : 10,
+                  }}
+                  transition={
+                    isBackWrap
+                      ? { duration: 0.76, ease: LUX_EASE }
+                      : { type: 'spring', stiffness: 175, damping: 24, mass: 1 }
+                  }
+                  style={{
+                    zIndex: isCenter ? 30 : isBackWrap ? 8 : 20,
+                    transformStyle: 'preserve-3d',
+                  }}
+                  whileHover={!isCenter ? { scale: 0.93, opacity: 0.96 } : { y: -10 }}
+                  className={`group absolute w-[265px] sm:w-[300px] md:w-[235px] lg:w-[295px] xl:w-[365px] min-h-[430px] sm:min-h-[445px] flex flex-col justify-between overflow-hidden rounded-[28px] p-6 sm:p-7 border transition-shadow duration-500 cursor-pointer will-change-transform ${
+                    isCenter
+                      ? 'border-[#F5C419]/60 shadow-[0_32px_80px_rgba(0,0,0,0.55)]'
+                      : 'border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.3)]'
+                  } ${pillar.cardClass}`}
                 >
-                  <motion.img
-                    src={pillar.image}
-                    alt={`${pillar.title} — Simba Beverages Kibaha`}
-                    animate={{ scale: [0.98, 1.05, 0.98] }}
-                    transition={{
-                      duration: 11 + i * 2,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
-                    }}
-                    className="h-full w-full object-contain object-center will-change-transform transition-transform duration-700 group-hover:scale-105"
-                  />
-                </div>
+                  {/* Subtle Gold Sweep Highlight on Center Spotlight Card */}
+                  {isCenter && (
+                    <motion.div
+                      key={`pillar-progress-${activePillar}-${pillarHovered || pillarManualPaused}`}
+                      initial={{ scaleX: 0 }}
+                      animate={{
+                        scaleX: pillarHovered || pillarManualPaused ? 0 : 1,
+                      }}
+                      transition={{
+                        duration: pillarHovered || pillarManualPaused ? 0.2 : 3.6,
+                        ease: 'linear',
+                      }}
+                      className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] origin-left bg-[#F5C419]"
+                    />
+                  )}
 
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#F5C419]">
-                    {pillar.subtitle}
-                  </p>
-                  <h3 className="mt-1.5 font-condensed text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white">
-                    {pillar.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm text-white/78 leading-relaxed">
-                    {pillar.description}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
+                  <div className="flex items-center justify-between mb-3">
+                    <span
+                      className={`font-condensed text-5xl font-extrabold transition-colors ${
+                        isCenter
+                          ? 'text-[#F5C419]'
+                          : 'text-white/25 group-hover:text-white/60'
+                      }`}
+                    >
+                      {pillar.num}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/75">
+                      SBL Standard
+                    </span>
+                  </div>
+
+                  {/* Borderless Radial-Feathered Photography Showcase */}
+                  <div
+                    className="relative h-48 sm:h-52 w-full flex items-center justify-center overflow-hidden mb-4"
+                    style={{
+                      WebkitMaskImage: FEATHER_MASK,
+                      maskImage: FEATHER_MASK,
+                    }}
+                  >
+                    <motion.img
+                      src={pillar.image}
+                      alt={`${pillar.title} — Simba Beverages Kibaha`}
+                      animate={
+                        isCenter
+                          ? { scale: [1, 1.06, 1], y: [-3, 3, -3] }
+                          : { scale: 0.96, y: 0 }
+                      }
+                      transition={{
+                        duration: isCenter ? 6.5 : 0.5,
+                        repeat: isCenter ? Infinity : 0,
+                        ease: 'easeInOut',
+                      }}
+                      className="h-full w-full object-contain object-center will-change-transform"
+                    />
+                  </div>
+
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#F5C419]">
+                      {pillar.subtitle}
+                    </p>
+                    <h3 className="mt-1.5 font-condensed text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white">
+                      {pillar.title}
+                    </h3>
+                    <p className="mt-2.5 text-xs sm:text-sm text-white/78 leading-relaxed">
+                      {pillar.description}
+                    </p>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          {/* Horizontal Rotation Transport & Step Selector */}
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              {REFERENCE_EDITORIAL_PILLARS.map((pillar, i) => {
+                const active = i === activePillar;
+                return (
+                  <button
+                    key={`tab-${pillar.num}`}
+                    type="button"
+                    onClick={() => selectPillar(i)}
+                    className={`relative rounded-full px-4 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] transition-colors cursor-pointer ${
+                      active
+                        ? 'text-[#141517]'
+                        : 'border border-white/15 text-white/65 hover:border-white/35 hover:text-white'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="craft-pillar-active-pill"
+                        transition={{
+                          type: 'spring',
+                          stiffness: 380,
+                          damping: 30,
+                        }}
+                        className="absolute inset-0 rounded-full bg-[#F5C419]"
+                      />
+                    )}
+                    <span className="relative z-10 flex items-center gap-2 font-semibold">
+                      <span>{pillar.num}</span>
+                      <span className="hidden sm:inline">{pillar.title}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Rotate operations carousel left"
+                onClick={() => selectPillar((curr) => curr - 1)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white hover:bg-white hover:text-[#141517] transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                aria-label={
+                  pillarManualPaused
+                    ? 'Resume horizontal rotation'
+                    : 'Pause horizontal rotation'
+                }
+                onClick={() => setPillarManualPaused((p) => !p)}
+                className="inline-flex h-9 px-3.5 items-center gap-1.5 rounded-full border border-white/20 font-mono text-[10px] uppercase tracking-[0.14em] text-white hover:bg-white hover:text-[#141517] transition-colors cursor-pointer"
+              >
+                {pillarManualPaused ? (
+                  <>
+                    <Play className="h-3 w-3 fill-current" />
+                    <span>Rotate</span>
+                  </>
+                ) : (
+                  <>
+                    <Pause className="h-3 w-3" />
+                    <span>Pause</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                aria-label="Rotate operations carousel right"
+                onClick={() => selectPillar((curr) => curr + 1)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white hover:bg-white hover:text-[#141517] transition-colors cursor-pointer"
+              >
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
 
